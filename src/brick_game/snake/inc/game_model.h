@@ -18,7 +18,7 @@ namespace s21{
         int score_ = 0;
         int high_score_ = 0;
         int level_ = 1;
-        int speed_ = 1;
+        int speed_ = kInitialIntervalMs;
         int pause_ = 0;
         std::array<std::array<int, kFieldWidth>, kFieldHeight> field_{};
         std::array<int*, kFieldHeight> field_rows_{};
@@ -38,6 +38,7 @@ namespace s21{
 
         void set_pause();
         void set_lost();
+        void set_won();
 
         void new_game();
         

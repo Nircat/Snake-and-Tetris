@@ -46,7 +46,7 @@ void game_loop(struct timespec *last_step_time){
     // Если не клавиша
   GameInfo_t info = updateCurrentState();
 
-    if (delay(last_step_time, info.level)) {
+    if (delay(last_step_time, info.speed)) {
         OnTimer();
         info = updateCurrentState();
     }

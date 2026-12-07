@@ -3,11 +3,12 @@
 namespace s21 {
 
     GameModel::GameModel():
-        apple_{rand() % kFieldWidth, rand() % kFieldHeight},
+        apple_{},
         snake_{},
         score_(0),
         level_(1),
-        speed_(1000){
+        speed_(kInitialIntervalMs){
+            this->spawn_apple();
     }
 
     // get, set
@@ -39,6 +40,11 @@ namespace s21 {
 
     void GameModel::set_lost(){
         this->pause_ = 2;
+    }
+
+    void GameModel::set_won()
+    {
+        this->pause_ = 3;
     }
 
     // get, set 
@@ -81,7 +87,8 @@ namespace s21 {
     void GameModel::collect_apple() {
         ++score_;
         level_ = std::min(score_ / 5 + 1, 10);
-        speed_ = (1000 / level_);
+        speed_ = std::max(kMinimumIntervalMs,
+                      kInitialIntervalMs - (level_ - 1) * kLevelStepMs);
     }
 
     GameInfo_t GameModel::get_game_info(){
@@ -118,7 +125,7 @@ namespace s21 {
         score_ = 0;
         level_ = 1;
         pause_ = 0;
-        speed_ = 1000;
+        speed_ = kInitialIntervalMs;
     }
 
 }  // namespace s21

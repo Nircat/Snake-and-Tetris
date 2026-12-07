@@ -102,7 +102,7 @@ bool delay(struct timespec* last_step_time, int speed) {
     (current_time.tv_sec - last_step_time->tv_sec) * 1000LL + 
     (current_time.tv_nsec - last_step_time->tv_nsec) / 1000000LL;
 
-    if (elapsed_ms >= 500 / speed) {
+    if (elapsed_ms >= speed) {
     	*last_step_time = current_time;
       return true;
     }

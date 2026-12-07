@@ -7,6 +7,9 @@ namespace s21{
     inline constexpr int kFieldHeight = 20;
     inline constexpr int kInitialSnakeLength = 4;
     inline constexpr int kMaxSnakeLength = 200;
+    constexpr int kInitialIntervalMs = 500;
+    constexpr int kLevelStepMs = 40;
+    constexpr int kMinimumIntervalMs = 100;
 
     inline constexpr int center_x = kFieldWidth / 2;
     inline constexpr int center_y = kFieldHeight / 2;

@@ -83,8 +83,10 @@ namespace s21{
         if (grow){
             model_.collect_apple();
             model_.spawn_apple();
-            if(model_.get_score() == kMaxSnakeLength){
+            if(model_.get_score() >= kMaxSnakeLength){
+                model_.set_won();
                 model_.set_state(GameState::kwon);
+                return;
             }
         }
         
