@@ -2,10 +2,6 @@
 
 #include "frontend.h"
 
-#define FIELD_WIDTH 10
-#define FIELD_HEIGHT 20
-
-
 int drawfield(int** field) {
   int right_border_x =
       1 + FIELD_WIDTH * 2;  // столбец правой стенки (1 + 10 * 2 = 21)
@@ -48,13 +44,13 @@ void draw_sidebar(const GameInfo_t* info) {
   mvprintw(2, panel_x, "BEST SCORE: %d", info->high_score);
   mvprintw(3, panel_x, "LEVEL: %d", info->level);
   mvprintw(4, panel_x, "SPEED: %d", info->speed);
-  
-  if(info->next != nullptr){
+
+  if (info->next != nullptr) {
     mvprintw(7, panel_x, "NEXT:");
     for (int row = 0; row < 4; row++) {
       for (int col = 0; col < 4; col++) {
         mvaddstr(8 + row, panel_x + 1 + col * 2,
-                info->next[row][col] ? "[]" : "  ");
+                 info->next[row][col] ? "[]" : "  ");
       }
     }
   }
@@ -65,47 +61,68 @@ void draw_sidebar(const GameInfo_t* info) {
   mvprintw(18, panel_x, "Q: quit");
 }
 
-void print_pause(){
-      mvprintw(FIELD_HEIGHT / 2, FIELD_WIDTH - 3, "PAUSE");
-      mvprintw(FIELD_HEIGHT / 2 + 1, 1, "Press \"Psrand\" to begin");
+void print_pause() {
+  mvprintw(FIELD_HEIGHT / 2, FIELD_WIDTH - 3, "PAUSE");
+  mvprintw(FIELD_HEIGHT / 2 + 1, 1, "Press \"Psrand\" to begin");
 }
-void print_game_over(){
-      mvprintw(FIELD_HEIGHT / 2, FIELD_WIDTH - 3, "GAME OVER");
-      mvprintw(FIELD_HEIGHT / 2 + 1, 1, "Press\"S\" to restart");
+void print_game_over() {
+  mvprintw(FIELD_HEIGHT / 2, FIELD_WIDTH - 3, "GAME OVER");
+  mvprintw(FIELD_HEIGHT / 2 + 1, 1, "Press\"S\" to restart");
 }
 
 // parser
 UserAction_t get_action(int key) {
+  UserAction_t action;
+  return parse_action(key, &action) ? action : Action;
+}
+
+bool parse_action(int key, UserAction_t* action) {
   switch (key) {
-    case KEY_LEFT:  return Left;
-    case KEY_RIGHT: return Right;
-    case KEY_DOWN:  return Down;
-    case KEY_UP:    return Up;
-    case ' ':       return Action;
+    case KEY_LEFT:
+      *action = Left;
+      return true;
+    case KEY_RIGHT:
+      *action = Right;
+      return true;
+    case KEY_DOWN:
+      *action = Down;
+      return true;
+    case KEY_UP:
+      *action = Up;
+      return true;
+    case ' ':
+      *action = Action;
+      return true;
     case 's':
-    case 'S':       return Start;
+    case 'S':
+      *action = Start;
+      return true;
     case 'p':
-    case 'P':       return Pause;
+    case 'P':
+      *action = Pause;
+      return true;
     case 'q':
-    case 'Q':       return Terminate;
-    default:        return Action;
+    case 'Q':
+      *action = Terminate;
+      return true;
+    default:
+      return false;
   }
 }
 
 // timer
 bool delay(struct timespec* last_step_time, int speed) {
+  struct timespec current_time;
+  clock_gettime(CLOCK_MONOTONIC, &current_time);
 
-    struct timespec current_time;
-    clock_gettime(CLOCK_MONOTONIC, &current_time);
+  long long elapsed_ms =
+      (current_time.tv_sec - last_step_time->tv_sec) * 1000LL +
+      (current_time.tv_nsec - last_step_time->tv_nsec) / 1000000LL;
 
-    long long elapsed_ms =
-    (current_time.tv_sec - last_step_time->tv_sec) * 1000LL + 
-    (current_time.tv_nsec - last_step_time->tv_nsec) / 1000000LL;
+  if (elapsed_ms >= speed) {
+    *last_step_time = current_time;
+    return true;
+  }
 
-    if (elapsed_ms >= speed) {
-    	*last_step_time = current_time;
-      return true;
-    }
-
- 	return false;
+  return false;
 }

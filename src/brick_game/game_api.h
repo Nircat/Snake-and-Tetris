@@ -6,7 +6,6 @@
 #define FIELD_WIDTH 10
 #define FIELD_HEIGHT 20
 
-
 #ifdef __cplusplus
 extern "C" {
 #endif

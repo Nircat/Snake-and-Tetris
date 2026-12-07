@@ -4,23 +4,11 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
+
+#include "../game_api.h"
 
 #define FIELD_WIDTH 10
 #define FIELD_HEIGHT 20
-
-// По ТЗ
-typedef enum {
-  Start,
-  Pause,
-  Terminate,
-  Left,
-  Right,
-  Up,
-  Down,
-  NoAction,
-  Action
-} UserAction_t;
 
 // Перечисление состояний КА
 typedef enum {
@@ -55,17 +43,6 @@ typedef enum {
   FIGURE_COUNT
 } FigureType_t;
 
-// По ТЗ
-typedef struct {
-  int** field;
-  int** next;
-  int score;
-  int high_score;
-  int level;
-  int speed;
-  int pause;  // 1 пауза  2 gameover
-} GameInfo_t;
-
 // Внутренний контекст библиотеки
 typedef struct {
   GameInfo_t info;
@@ -76,11 +53,6 @@ typedef struct {
 
 // Обьявление контекста структуры
 GameContext_t* get_game_context(void);
-
-// По ТЗ
-GameInfo_t updateCurrentState();
-// По ТЗ
-void userInput(UserAction_t action, bool hold);
 
 // Для работы с матрицами
 int create_field(int*** field);
@@ -104,11 +76,7 @@ void start_state(UserAction_t action);
 bool spawn_figure(GameContext_t* ctx);
 void move_state(GameContext_t* ctx, UserAction_t action);
 void attaching_state(GameContext_t* ctx);
-// true если не было нажатий до таймера
-bool delay(struct timespec* last_step_time);
-
 // Дейсвия игрока
-UserAction_t get_action(int key);
 void move_right(CurrrentFigure_t* current_figure, int** field);
 void move_left(CurrrentFigure_t* current_figure, int** field);
 void move_down_user(GameContext_t* ctx);

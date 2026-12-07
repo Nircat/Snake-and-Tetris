@@ -1,13 +1,15 @@
-#define _POSIX_C_SOURCE 199309L
-
 #include <QApplication>
+#include <cstdlib>
+#include <ctime>
+
 #include "main_window.h"
 
 int main(int argc, char* argv[]) {
-    QApplication app(argc, argv);
+  std::srand(static_cast<unsigned int>(std::time(nullptr)));
+  QApplication app(argc, argv);
 
-    MainWindow window;
-    window.show();
+  MainWindow window;
+  window.show();
 
-    return app.exec();
+  return app.exec();
 }

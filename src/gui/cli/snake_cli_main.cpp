@@ -2,6 +2,8 @@
 
 #include "frontend.h"
 
+static void game_loop(struct timespec* last_step_time);
+
 int main() {
   // ncurses
   initscr();
@@ -23,11 +25,9 @@ int main() {
   return 0;
 }
 
-void game_loop(struct timespec *last_step_time){
-
+static void game_loop(struct timespec* last_step_time) {
   bool game_running = true;
-    while(game_running){
-
+  while (game_running) {
     int key = getch();
 
     // если клавиша
@@ -37,18 +37,17 @@ void game_loop(struct timespec *last_step_time){
 
       if (action == Terminate) {
         game_running = false;
-      }
-      else {
+      } else {
         userInput(action, hold);
       }
     }
 
     // Если не клавиша
-  GameInfo_t info = updateCurrentState();
+    GameInfo_t info = updateCurrentState();
 
     if (delay(last_step_time, info.speed)) {
-        OnTimer();
-        info = updateCurrentState();
+      OnTimer();
+      info = updateCurrentState();
     }
 
     // отрисовка
@@ -56,8 +55,8 @@ void game_loop(struct timespec *last_step_time){
     drawfield(info.field);
     draw_sidebar(&info);
 
-  if (info.pause == 2)  print_game_over(); // Game Over
-    if (info.pause == 1) print_pause(); // Pause
+    if (info.pause == 2) print_game_over();  // Game Over
+    if (info.pause == 1) print_pause();      // Pause
 
     refresh();
   }

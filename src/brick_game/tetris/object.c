@@ -4,6 +4,12 @@
 
 #define BASE_I 1
 #define BASE_J 4
+#define INITIAL_SPEED_MS 1000
+#define SPEED_STEP_MS 90
+
+static int speed_for_level(int level) {
+  return INITIAL_SPEED_MS - (level - 1) * SPEED_STEP_MS;
+}
 
 figures INITIAL_FIGURES = {
     {// 1. Линия (I) — Красная
@@ -51,9 +57,6 @@ void userInput(UserAction_t action, bool hold) {
     case START_STATE:
       start_state(action);
       break;
-    case SPAWN_STATE:
-      spawn_figure(ctx);
-      break;
     case MOVING_STATE:
       move_state(ctx, action);
       break;
@@ -65,6 +68,21 @@ void userInput(UserAction_t action, bool hold) {
       break;
     case GAMEOVER_STATE:
       start_state(action);
+      break;
+    default:
+      break;
+  }
+}
+
+void OnTimer(void) {
+  GameContext_t* ctx = get_game_context();
+
+  switch (ctx->state) {
+    case SPAWN_STATE:
+      spawn_figure(ctx);
+      break;
+    case MOVING_STATE:
+      move_down(ctx);
       break;
     default:
       break;
@@ -111,6 +129,7 @@ GameContext_t* get_game_context(void) {
     create_next_matrix(&context.info.next);
 
     context.state = START_STATE;
+    context.info.speed = speed_for_level(1);
     context.info.high_score = LoadHighScore();
     memory_allocated = true;
   }
@@ -122,7 +141,7 @@ GameContext_t* get_game_context(void) {
 void init_game(GameContext_t* ctx) {
   ctx->info.score = 0;
   ctx->info.level = 1;
-  ctx->info.speed = 1;
+  ctx->info.speed = speed_for_level(1);
   ctx->info.pause = 0;
 
   for (int i = 0; i < FIELD_HEIGHT; i++) {
@@ -185,9 +204,6 @@ void move_state(GameContext_t* ctx, UserAction_t action) {
       ctx->info.pause = 1;
       ctx->state = PAUSE_STATE;
       break;
-    case NoAction:
-      move_down(ctx);
-      break;
     default:
       break;
   }
@@ -236,33 +252,10 @@ void attaching_state(GameContext_t* ctx) {
     if (ctx->info.level > 10) {
       ctx->info.level = 10;
     }
+    ctx->info.speed = speed_for_level(ctx->info.level);
   }
 
   ctx->state = SPAWN_STATE;
-}
-
-// таймер
-bool delay(struct timespec* last_step_time) {
-  // таймер
-  struct timespec current_time;
-  clock_gettime(CLOCK_MONOTONIC, &current_time);
-  GameContext_t* ctx = get_game_context();
-
-  long long elapsed_ms =
-      (current_time.tv_sec - last_step_time->tv_sec) * 1000LL +
-      (current_time.tv_nsec - last_step_time->tv_nsec) / 1000000LL;
-
-  int GAME_SPEED = 1000 - (ctx->info.level - 1) * 90;
-  ctx->info.speed = GAME_SPEED;
-
-  // Если не клавиша
-  if (elapsed_ms >= GAME_SPEED && ctx->state != START_STATE &&
-      ctx->state != GAMEOVER_STATE) {
-    *last_step_time = current_time;
-    return true;
-  }
-
-  return false;
 }
 
 // Работа с полем

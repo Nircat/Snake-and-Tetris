@@ -2,9 +2,12 @@ QT += widgets
 CONFIG += c++20
 TEMPLATE = app
 TARGET = snake_desktop
+DESTDIR = $$_PRO_FILE_PWD_/build/snake
+OBJECTS_DIR = $$_PRO_FILE_PWD_/build/snake/obj
+MOC_DIR = $$_PRO_FILE_PWD_/build/snake/moc
 
-INCLUDEPATH += ../../brick_game
-INCLUDEPATH += ../../brick_game/snake/inc
+INCLUDEPATH += $$_PRO_FILE_PWD_/../../brick_game
+INCLUDEPATH += $$_PRO_FILE_PWD_/../../brick_game/snake/inc
 
 SOURCES += \
     main.cpp \

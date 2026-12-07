@@ -134,7 +134,7 @@ START_TEST(test_init_game_clears_board_and_resets_counters) {
   init_game(&ctx);
   ck_assert_int_eq(ctx.info.score, 0);
   ck_assert_int_eq(ctx.info.level, 1);
-  ck_assert_int_eq(ctx.info.speed, 1);
+  ck_assert_int_eq(ctx.info.speed, 1000);
   ck_assert_int_eq(ctx.info.pause, 0);
   ck_assert_int_eq(ctx.info.field[FIELD_HEIGHT - 1][0], 0);
   release_matrix(ctx.info.field, FIELD_HEIGHT);
@@ -323,10 +323,15 @@ START_TEST(test_user_input_runs_start_spawn_pause_cycle) {
   ctx->state = START_STATE;
   userInput(Start, false);
   ck_assert_int_eq(ctx->state, MOVING_STATE);
-  userInput(NoAction, false);
+  const int row_before_tick = ctx->current.i;
+  OnTimer();
   ck_assert_int_eq(ctx->state, MOVING_STATE);
+  ck_assert_int_eq(ctx->current.i, row_before_tick + 1);
   userInput(Pause, false);
   ck_assert_int_eq(ctx->state, PAUSE_STATE);
+  const int row_while_paused = ctx->current.i;
+  OnTimer();
+  ck_assert_int_eq(ctx->current.i, row_while_paused);
   userInput(Pause, false);
   ck_assert_int_eq(ctx->state, MOVING_STATE);
   ck_assert_int_eq(ctx->info.pause, 0);
@@ -343,23 +348,6 @@ START_TEST(test_update_current_state_renders_active_piece) {
   ck_assert_ptr_ne(info.field, ctx->info.field);
   ck_assert_int_eq(info.field[6][3], 1);
   ck_assert_int_eq(ctx->info.field[6][3], 0);
-}
-END_TEST
-
-START_TEST(test_delay_obeys_state_and_level_speed) {
-  GameContext_t* ctx = get_game_context();
-  struct timespec last_step = {0, 0};
-  ctx->state = MOVING_STATE;
-  ctx->info.level = 3;
-  ck_assert(delay(&last_step));
-  ck_assert_int_eq(ctx->info.speed, 820);
-
-  ctx->state = START_STATE;
-  last_step.tv_sec = 0;
-  last_step.tv_nsec = 0;
-  ck_assert(!delay(&last_step));
-  ctx->state = GAMEOVER_STATE;
-  ck_assert(!delay(&last_step));
 }
 END_TEST
 
@@ -443,7 +431,6 @@ static Suite* tetris_suite(void) {
   tcase_add_test(core, test_move_state_handles_controls_and_pause);
   tcase_add_test(core, test_user_input_runs_start_spawn_pause_cycle);
   tcase_add_test(core, test_update_current_state_renders_active_piece);
-  tcase_add_test(core, test_delay_obeys_state_and_level_speed);
   tcase_add_test(core, test_matrix_to_defalt_keeps_existing_field);
   suite_add_tcase(suite, core);
   return suite;
